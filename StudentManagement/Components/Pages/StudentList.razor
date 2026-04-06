@@ -1,0 +1,98 @@
+﻿@page "/students"
+@using StudentManagement.Features.Data.Models
+@inject StudentService Service
+@inject NavigationManager NavManager
+@rendermode InteractiveServer
+
+
+
+<MudTable Items="students" Context="student" Hover="true" Breakpoint="Breakpoint.Sm">
+    <HeaderContent >
+        <MudTh Style="@($"background:{Colors.Indigo.Darken4}")" Class="text-white font-monospace text-lg-center fs-4  fw-bold  ">Id</MudTh>
+        <MudTh Style="@($"background:{Colors.Indigo.Darken4}")" Class="text-white font-monospace text-lg-center fs-4 fw-bold">Student</MudTh>
+        <MudTh Style="@($"background:{Colors.Indigo.Darken4}")" Class="text-white font-monospace text-lg-center fs-4 fw-bold">Course</MudTh>
+        <MudTh Style="@($"background:{Colors.Indigo.Darken4}")" Class="text-white font-monospace text-lg-center fs-4 fw-bold">Enroll</MudTh>
+        <MudTh Style="@($"background:{Colors.Indigo.Darken4}")" Class="text-white font-monospace text-lg-center fs-4 fw-bold">Grade</MudTh>
+        <MudTh Style="@($"background:{Colors.Indigo.Darken4}")" Class="text-white font-monospace text-lg-center fs-4 fw-bold">Actions</MudTh>
+    </HeaderContent>
+    <RowTemplate  >
+        <MudTd Style="@($"background:{Colors.Indigo.Darken2}")" Class="py-2 text-white font-monospace text-lg-center fs-5 " DataLabel="Id">@student.Id</MudTd>
+        <MudTd Style="@($"background:{Colors.Indigo.Darken2}")" Class="py-2 text-white font-monospace text-lg-center fs-5 " DataLabel="Student">@student.student</MudTd>
+        <MudTd Style="@($"background:{Colors.Indigo.Darken2}")" Class="py-2 text-white font-monospace text-lg-center fs-5" DataLabel="Course">@student.Course</MudTd>
+        <MudTd Style="@($"background:{Colors.Indigo.Darken2}")" Class="py-2 text-white font-monospace text-lg-center fs-5" DataLabel="Enroll">@student.Enrollment</MudTd>
+        <MudTd Style="@($"background:{Colors.Indigo.Darken2}")" Class="py-2 text-white font-monospace text-lg-center fs-5" DataLabel="Grade">@student.Grade</MudTd>
+        <MudTd Style="@($"background:{Colors.Indigo.Darken2}")" Class="py-2 text-white font-monospace text-lg-center fs-5" DataLabel="Actions">
+            <MudIconButton Icon="@Icons.Material.Filled.Edit" Style="@($"color:{Colors.Amber.Default};")"  @onclick="() => Edit(student.Id)" aria-label="delete" />
+                @* <button class="btn btn-primary btn-sm" @onclick="() => Edit(student.Id)">Edit</button> *@
+            <MudIconButton Icon="@Icons.Material.Filled.Delete" Color="Color.Error" @onclick="() => Delete(student.Id)" aria-label="delete" />
+                @* <button class="btn btn-danger btn-sm" @onclick="() => Delete(student.Id)">Delete</button> *@
+            </MudTd>
+    </RowTemplate>
+</MudTable>
+
+
+
+
+@* <table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Id</th>
+            <th>Student</th>
+            <th>Course</th>
+            <th>Enrollment</th>
+            <th>Grade</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var student in students)
+        {
+            <tr>
+                <td>@student.Id</td>
+                <td>@student.student</td>
+                <td>@student.Course</td>
+                <td>@student.Enrollment</td>
+                <td>@student.Grade</td>
+                <td>
+                    <button class="btn btn-primary btn-sm" @onclick="() => Edit(student.Id)">Edit</button>
+                    <button class="btn btn-danger btn-sm" @onclick="() => Delete(student.Id)">Delete</button>
+                
+                </td>
+            </tr>
+        }
+    </tbody>
+</table> *@
+<MudButton Variant="Variant.Filled" Color="Color.Primary" Class="mt-3" @onclick="Create">Add Student</MudButton>
+@* <button class="btn btn-success mt-3 "  @onclick="Create">Add Student</button> *@
+
+@code {
+
+  
+    List<Students> students = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        students = await Service.GetStudent();
+    }
+    void Create()
+    {
+        NavManager.NavigateTo("/student/create");
+    }
+    void Edit(int id)
+    {
+        NavManager.NavigateTo($"/student/edit/{id}");
+    }
+    async Task Delete(int Id)
+    {
+        if (await JSRuntime.InvokeAsync<bool>("confirm",$"Delete user {Id}?"))
+        {
+            await Service.DeleteStudent(Id);
+            students = await Service.GetStudent();
+        }
+    }
+    [Inject] IJSRuntime JSRuntime { get; set; } = default!;
+
+
+
+
+}

@@ -1,0 +1,70 @@
+﻿@page "/student/create"
+@page "/student/edit/{studentId:int}"
+@using Microsoft.AspNetCore.Components.Forms
+@rendermode InteractiveServer
+
+
+@inject StudentService Service
+@inject NavigationManager NavManager
+
+<h3>@(studentId == 0 ? "Create Student" : "Edit User")</h3>
+
+<EditForm Model="student" OnValidSubmit="Save">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+
+    <div class="mb-2">
+        <label>Student</label>
+        <InputText class="form-control" @bind-Value="student.student" />
+    </div>
+     <div class="mb-2">
+        <label>Course</label>
+        <InputText class="form-control" @bind-Value="student.Course" />
+    </div>
+    <div class="mb-2">
+        <label>Enroll</label>
+        <InputText class="form-control" @bind-Value="student.Enrollment" />
+    </div>
+    <div class="mb-2">
+        <label>Grade</label>
+        <InputNumber class="form-control" @bind-Value="student.Grade" />
+    </div>
+
+    <button class="btn btn-primary" type="submit">Save</button>
+    <button class="btn btn-secondary" type="button" @onclick="Cancel">Cancel</button>
+</EditForm>
+
+@code {
+    [Parameter] public int studentId { get; set; }
+    Students student = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (studentId != 0)
+        {
+            var existing = await Service.GetStudentById(studentId);
+            if (existing != null)
+            {
+                student = existing;
+            }
+        }
+    }
+
+    async Task Save()
+    {
+        if (studentId == 0 )
+        {
+            await Service.AddStudent(student);
+        }
+        else
+        {
+            await Service.UpdateStudent(student);
+        }
+        NavManager.NavigateTo("/students");
+    }
+    void Cancel()
+    {
+        NavManager.NavigateTo("/students");
+    }
+
+}
